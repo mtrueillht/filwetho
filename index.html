@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== TRANG 1 ===== */
+.container {
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    padding: 20px;
+}
+
+img {
+    max-width: 260px;
+    width: 100%;
+    border-radius: 12px;
+}
+
+.question {
+    margin: 20px 0;
+    font-size: 20px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+button {
+    padding: 12px 26px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#yesBtn {
+    background: #4CAF50;
+    color: white;
+}
+
+#noBtn {
+    background: #f44336;
+    color: white;
+}
+
+/* YES full màn */
+.yes-full {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    font-size: 42px;
+    border-radius: 0;
+    z-index: 999;
+}
+
+/* ===== TRANG CUỐI ===== */
+#final {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+}
+
+#heartCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+#textBox {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+#textBox h1 {
+    font-size: 26px;
+    margin: 10px 0;
+}
+
+#textBox a {
+    font-size: 18px;
+    color: #e91e63;
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="page1">
+    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcm52aXNqdmUzN2wxOHhsbnN3ZDBmYWR6em9mMG51eWc3eDA5cjE4ZiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/kDg0PNwd1O0kmiWM9u/giphy.gif">
+    <div class="question">Will you be my valentine?</div>
+
+    <div class="buttons">
+        <button id="yesBtn">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+</div>
+
+<script>
+/* ===== LOGIC NÚT ===== */
+const noTexts = ["nghĩ lại đi", ":(", "pls say yes", "em thỏ dth :(", "TT", "hic", "đừng bấm vào đây"];
+let noCount = 0;
+let yesScale = 1;
+let noScale = 1;
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+
+function moveNo() {
+    const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+    const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+    noBtn.style.position = "fixed";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.onclick = () => {
+    noCount++;
+    noBtn.textContent = noTexts[Math.floor(Math.random() * noTexts.length)];
+
+    yesScale += 0.15;
+    noScale -= 0.08;
+
+    yesBtn.style.transform = `scale(${yesScale})`;
+    noBtn.style.transform = `scale(${Math.max(noScale, 0.3)})`;
+
+    moveNo();
+
+    if (noCount >= 9) {
+        yesBtn.classList.add("yes-full");
+        yesBtn.textContent = "YES";
+    }
+};
+
+yesBtn.onclick = () => showFinal();
+
+/* ===== TRANG CUỐI ===== */
+function showFinal() {
+    document.body.innerHTML = `
+        <div id="final">
+            <canvas id="heartCanvas"></canvas>
+
+            <div id="textBox">
+                <h1>yêu em thỏ nhất</h1>
+                <a href="https://forms.gle/tHfkADVPRuJjrTG59" target="_blank">click here</a>
+            </div>
+        </div>
+    `;
+    drawHeart();
+}
+
+/* ===== VẼ + ĐẬP TRÁI TIM ===== */
+function drawHeart() {
+    const canvas = document.getElementById("heartCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let baseScale = 14;
+    let pulse = 0;
+    let t = 0;
+
+    function heartXY(t) {
+        return {
+            x: 16 * Math.pow(Math.sin(t), 3),
+            y: 13 * Math.cos(t)
+              - 5 * Math.cos(2*t)
+              - 2 * Math.cos(3*t)
+              - Math.cos(4*t)
+        };
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        const scale = baseScale + Math.sin(pulse) * 0.6;
+        ctx.scale(scale, -scale);
+
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 0.15;
+
+        let prev = null;
+        for (let i = 0; i <= t; i += 0.03) {
+            const p = heartXY(i);
+            if (prev) {
+                ctx.beginPath();
+                ctx.moveTo(prev.x, prev.y);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            }
+            prev = p;
+        }
+
+        ctx.restore();
+
+        if (t < Math.PI * 2) {
+            t += 0.03;
+        } else {
+            pulse += 0.08;
+            document.getElementById("textBox").style.opacity = 1;
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+</script>
+
+</body>
+</html>
